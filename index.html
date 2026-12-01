@@ -1992,31 +1992,24 @@
       saveMetricsCache();
     }
 
-      async function syncSettingsToCloud(cfg) {
-    if (!sbClient) {
-      showAdminBanner('Supabase client ready nahi hai.', 'error');
-      return false;
-    }
-    try {
-      const row = {
-        id: 1,
-        logo_url: cfg.logo_url || '',
-        theme: sanitizeThemeKey(cfg.theme),
-        music_url: cfg.music_url || '',
-        admin_password: cfg.admin_password || FALLBACK_PASS,
-      };
-      const { error } = await sbClient.from('site_settings').upsert(row, { onConflict: 'id' });
-      if (error) {
-        showAdminBanner('Supabase Error: ' + (error.message || JSON.stringify(error)), 'error');
+    async function syncSettingsToCloud(cfg) {
+      if (!sbClient) return false;
+      try {
+        const row = {
+          id: 1,
+          logo_url: cfg.logo_url || '',
+          theme: sanitizeThemeKey(cfg.theme),
+          music_url: cfg.music_url || '',
+          admin_password: cfg.admin_password || FALLBACK_PASS,
+        };
+        const { error } = await sbClient.from('site_settings').upsert(row, { onConflict: 'id' });
+        return !error;
+      } catch (_) {
         return false;
       }
-      return true;
-    } catch (err) {
-      showAdminBanner('Catch Error: ' + (err.message || String(err)), 'error');
-      return false;
     }
-  }
 
+    async function syncAllFromSupabase(showFeedback = false) {
       const dot = document.getElementById('cloudStatusDot');
       const skel = document.getElementById('catalogLoadingSkeleton');
 

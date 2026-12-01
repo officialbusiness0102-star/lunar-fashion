@@ -2003,9 +2003,14 @@
           admin_password: cfg.admin_password || FALLBACK_PASS,
         };
         const { error } = await sbClient.from('site_settings').upsert(row, { onConflict: 'id' });
-        return !error;
-      } catch (_) {
-        return false;
+        if (error) {
+  showAdminBanner('SB: ' + (error.message || error.code || JSON.stringify(error)), 'error');
+ showAdminBanner('CATCH: ' + (_ && _.message ? _.message : String(_)), 'error');
+          
+          return false;
+}
+return true;
+
       }
     }
 
